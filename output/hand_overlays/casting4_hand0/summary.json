@@ -1,0 +1,9 @@
+{
+    "casting_image": "Data\\cast_ok_0_37.jpeg",
+    "hand_image": "hand_images\\hand.jpg",
+    "output_directory": "output\\hand_overlays\\casting4_hand0",
+    "background_removal_method": "grabcut",
+    "predefined_positions": 24,
+    "random_variations": 20,
+    "total_images": 44
+}

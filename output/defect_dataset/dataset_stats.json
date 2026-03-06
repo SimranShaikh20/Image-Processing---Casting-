@@ -1,0 +1,14 @@
+{
+    "ok": 100,
+    "scratch": 100,
+    "crack": 100,
+    "porosity": 100,
+    "pinhole": 100,
+    "inclusion": 100,
+    "shrinkage": 100,
+    "surface_roughness": 100,
+    "dent": 100,
+    "cold_shut": 100,
+    "flash": 100,
+    "mixed_defects": 100
+}
