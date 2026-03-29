@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Casting Inspection Report</title>
+  <style>
+    body { margin:0; padding:24px; background:#0a0a0f; color:#e2e8f0;           font-family:'Segoe UI',sans-serif; font-size:14px; }
+    h1   { color:#fff; font-size:20px; margin-bottom:4px; }
+    .sub { color:#64748b; font-size:13px; margin-bottom:20px; }
+    .grid{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-bottom:16px; }
+    .card{ background:#0f172a; border:1px solid #1e293b; border-radius:12px; padding:18px; }
+    .label{ color:#64748b; font-size:11px; text-transform:uppercase;            letter-spacing:.05em; margin-bottom:4px; }
+    .value{ font-size:20px; font-weight:700; color:#f1f5f9; }
+    table { width:100%; border-collapse:collapse; }
+    th    { color:#64748b; font-size:11px; text-transform:uppercase;            padding:6px 12px; text-align:left; border-bottom:1px solid #1e293b; }
+    tr:hover { background:#0f1f35; }
+  </style>
+</head>
+<body>
+<h1>Casting Defect Inspection Report</h1>
+<div class="sub">2026-03-28 12:17:33 &nbsp;&middot;&nbsp; flower.jpg &nbsp;&middot;&nbsp; resnet50</div>
+<div class="grid">
+  <div class="card">
+    <div class="label">Verdict</div>
+    <div style="font-size:22px;font-weight:800;color:#22c55e">RELEVANT</div>
+    <div style="margin-top:10px;color:#94a3b8;font-size:13px">Passed all OOD checks -- confidence=62.2%, entropy=0.43, gap=34.5%, CLIP=1.000.</div>
+  </div>
+  <div class="card">
+    <div class="label">Predicted Class</div>
+    <div class="value">MIXED_DEFECTS</div>
+    <div class="label" style="margin-top:8px">Confidence</div>
+    <div class="value">62.24%</div>
+  </div>
+  <div class="card">
+    <div class="label">Severity</div>
+    <div style="font-size:18px;font-weight:700;color:#ef4444">HIGH</div>
+    <div style="margin-top:6px;color:#94a3b8">Multiple defects present</div>
+  </div>
+  <div class="card">
+    <div class="label">OOD Checks</div>
+    <table><thead><tr><th>Check</th><th>Value</th><th>Status</th></tr></thead>
+    <tbody><tr><td style='padding:6px 12px;color:#e2e8f0'>Entropy ratio</td><td style='padding:6px 12px;color:#94a3b8'>0.431 (must be &lt; 0.75)</td><td style='padding:6px 12px;color:#22c55e;font-weight:700'>PASS</td></tr><tr><td style='padding:6px 12px;color:#e2e8f0'>Confidence gap</td><td style='padding:6px 12px;color:#94a3b8'>34.5% (must be &gt; 10%)</td><td style='padding:6px 12px;color:#22c55e;font-weight:700'>PASS</td></tr><tr><td style='padding:6px 12px;color:#e2e8f0'>CLIP similarity</td><td style='padding:6px 12px;color:#94a3b8'>unavailable / disabled</td><td style='padding:6px 12px;color:#6b7280;font-weight:700'>SKIP</td></tr><tr><td style='padding:6px 12px;color:#e2e8f0'>Confidence</td><td style='padding:6px 12px;color:#94a3b8'>62.24% (must be &gt;= 50%)</td><td style='padding:6px 12px;color:#22c55e;font-weight:700'>PASS</td></tr></tbody></table>
+  </div>
+</div>
+<div class="card" style="margin-bottom:16px">
+  <div class="label" style="margin-bottom:10px">All Class Probabilities</div>
+  <table><thead><tr><th>Class</th><th>Confidence</th><th>Bar</th></tr></thead>
+  <tbody><tr style='background:#1e293b;font-weight:bold;'><td style='padding:6px 12px;color:#e2e8f0'>&#9654; mixed_defects</td><td style='padding:6px 12px;text-align:right;color:#94a3b8'>62.24%</td><td style='padding:6px 12px;width:180px'><div style='background:#1e293b;border-radius:4px;height:10px'><div style='background:#ef4444;width:62.2%;height:10px;border-radius:4px'></div></div></td></tr><tr style=''><td style='padding:6px 12px;color:#e2e8f0'>scratch</td><td style='padding:6px 12px;text-align:right;color:#94a3b8'>27.76%</td><td style='padding:6px 12px;width:180px'><div style='background:#1e293b;border-radius:4px;height:10px'><div style='background:#f59e0b;width:27.8%;height:10px;border-radius:4px'></div></div></td></tr><tr style=''><td style='padding:6px 12px;color:#e2e8f0'>crack</td><td style='padding:6px 12px;text-align:right;color:#94a3b8'>3.41%</td><td style='padding:6px 12px;width:180px'><div style='background:#1e293b;border-radius:4px;height:10px'><div style='background:#7f1d1d;width:3.4%;height:10px;border-radius:4px'></div></div></td></tr><tr style=''><td style='padding:6px 12px;color:#e2e8f0'>inclusion</td><td style='padding:6px 12px;text-align:right;color:#94a3b8'>2.64%</td><td style='padding:6px 12px;width:180px'><div style='background:#1e293b;border-radius:4px;height:10px'><div style='background:#ef4444;width:2.6%;height:10px;border-radius:4px'></div></div></td></tr><tr style=''><td style='padding:6px 12px;color:#e2e8f0'>shrinkage</td><td style='padding:6px 12px;text-align:right;color:#94a3b8'>0.73%</td><td style='padding:6px 12px;width:180px'><div style='background:#1e293b;border-radius:4px;height:10px'><div style='background:#ef4444;width:0.7%;height:10px;border-radius:4px'></div></div></td></tr><tr style=''><td style='padding:6px 12px;color:#e2e8f0'>pinhole</td><td style='padding:6px 12px;text-align:right;color:#94a3b8'>0.69%</td><td style='padding:6px 12px;width:180px'><div style='background:#1e293b;border-radius:4px;height:10px'><div style='background:#f59e0b;width:0.7%;height:10px;border-radius:4px'></div></div></td></tr><tr style=''><td style='padding:6px 12px;color:#e2e8f0'>porosity</td><td style='padding:6px 12px;text-align:right;color:#94a3b8'>0.50%</td><td style='padding:6px 12px;width:180px'><div style='background:#1e293b;border-radius:4px;height:10px'><div style='background:#ef4444;width:0.5%;height:10px;border-radius:4px'></div></div></td></tr><tr style=''><td style='padding:6px 12px;color:#e2e8f0'>dent</td><td style='padding:6px 12px;text-align:right;color:#94a3b8'>0.50%</td><td style='padding:6px 12px;width:180px'><div style='background:#1e293b;border-radius:4px;height:10px'><div style='background:#f97316;width:0.5%;height:10px;border-radius:4px'></div></div></td></tr><tr style=''><td style='padding:6px 12px;color:#e2e8f0'>surface_roughness</td><td style='padding:6px 12px;text-align:right;color:#94a3b8'>0.48%</td><td style='padding:6px 12px;width:180px'><div style='background:#1e293b;border-radius:4px;height:10px'><div style='background:#f97316;width:0.5%;height:10px;border-radius:4px'></div></div></td></tr><tr style=''><td style='padding:6px 12px;color:#e2e8f0'>flash</td><td style='padding:6px 12px;text-align:right;color:#94a3b8'>0.42%</td><td style='padding:6px 12px;width:180px'><div style='background:#1e293b;border-radius:4px;height:10px'><div style='background:#f97316;width:0.4%;height:10px;border-radius:4px'></div></div></td></tr><tr style=''><td style='padding:6px 12px;color:#e2e8f0'>cold_shut</td><td style='padding:6px 12px;text-align:right;color:#94a3b8'>0.37%</td><td style='padding:6px 12px;width:180px'><div style='background:#1e293b;border-radius:4px;height:10px'><div style='background:#7f1d1d;width:0.4%;height:10px;border-radius:4px'></div></div></td></tr><tr style=''><td style='padding:6px 12px;color:#e2e8f0'>ok</td><td style='padding:6px 12px;text-align:right;color:#94a3b8'>0.25%</td><td style='padding:6px 12px;width:180px'><div style='background:#1e293b;border-radius:4px;height:10px'><div style='background:#22c55e;width:0.3%;height:10px;border-radius:4px'></div></div></td></tr></tbody></table>
+</div>
+<div class="grid">
+  <div class='card'><div class='label'>Input Image</div><img src='C:\Users\A90013824\ALL-PROJECT\college-casting\test-data\flower.jpg' style='max-width:100%;border-radius:8px'></div>
+  <div class='card'><div class='label'>Probability Chart</div><img src='C:\Users\A90013824\ALL-PROJECT\college-casting\inspection_reports\flower_chart.png' style='max-width:100%;border-radius:8px'></div>
+  <div class='card'><div class='label'>Grad-CAM Heatmap</div><img src='C:\Users\A90013824\ALL-PROJECT\college-casting\inspection_reports\flower_gradcam.jpg' style='max-width:100%;border-radius:8px'></div>
+</div>
+</body></html>

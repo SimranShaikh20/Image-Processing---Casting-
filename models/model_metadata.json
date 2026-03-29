@@ -1,0 +1,33 @@
+{
+  "variant": "resnet50",
+  "num_classes": 12,
+  "class_names": [
+    "cold_shut",
+    "crack",
+    "dent",
+    "flash",
+    "inclusion",
+    "mixed_defects",
+    "ok",
+    "pinhole",
+    "porosity",
+    "scratch",
+    "shrinkage",
+    "surface_roughness"
+  ],
+  "image_size": 224,
+  "mean": [
+    0.485,
+    0.456,
+    0.406
+  ],
+  "std": [
+    0.229,
+    0.224,
+    0.225
+  ],
+  "best_val_acc": 0.7,
+  "epochs_trained": 39,
+  "trained_at": "2026-03-28T11:06:54.669203",
+  "dataset_dir": "output/defect_dataset"
+}

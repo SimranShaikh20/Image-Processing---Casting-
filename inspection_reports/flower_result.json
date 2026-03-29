@@ -1,0 +1,88 @@
+{
+  "predicted_class": "mixed_defects",
+  "confidence": 0.6223849058151245,
+  "confidence_pct": "62.24%",
+  "is_relevant": true,
+  "relevance_reason": "Passed all OOD checks -- confidence=62.2%, entropy=0.43, gap=34.5%, CLIP=1.000.",
+  "severity": "HIGH",
+  "severity_message": "Multiple defects present",
+  "uncertainty": 0.4305306161768317,
+  "confidence_gap": 0.34474414587020874,
+  "all_probs": [
+    {
+      "class": "mixed_defects",
+      "probability": 0.6223849058151245,
+      "percentage": "62.24%"
+    },
+    {
+      "class": "scratch",
+      "probability": 0.27764075994491577,
+      "percentage": "27.76%"
+    },
+    {
+      "class": "crack",
+      "probability": 0.03412170708179474,
+      "percentage": "3.41%"
+    },
+    {
+      "class": "inclusion",
+      "probability": 0.026440367102622986,
+      "percentage": "2.64%"
+    },
+    {
+      "class": "shrinkage",
+      "probability": 0.007324710488319397,
+      "percentage": "0.73%"
+    },
+    {
+      "class": "pinhole",
+      "probability": 0.006892429199069738,
+      "percentage": "0.69%"
+    },
+    {
+      "class": "porosity",
+      "probability": 0.005014040041714907,
+      "percentage": "0.50%"
+    },
+    {
+      "class": "dent",
+      "probability": 0.004981223028153181,
+      "percentage": "0.50%"
+    },
+    {
+      "class": "surface_roughness",
+      "probability": 0.0047737243585288525,
+      "percentage": "0.48%"
+    },
+    {
+      "class": "flash",
+      "probability": 0.0042010159231722355,
+      "percentage": "0.42%"
+    },
+    {
+      "class": "cold_shut",
+      "probability": 0.0036961697041988373,
+      "percentage": "0.37%"
+    },
+    {
+      "class": "ok",
+      "probability": 0.0025290646590292454,
+      "percentage": "0.25%"
+    }
+  ],
+  "pred_idx": 5,
+  "top1": "mixed_defects",
+  "top2": "scratch",
+  "top2_prob": 0.27764075994491577,
+  "ood_signals": {
+    "entropy_ratio": 0.4305306161768317,
+    "confidence_gap": 0.34474414587020874,
+    "clip_similarity": 1.0,
+    "is_ood_entropy": false,
+    "is_ood_gap": false,
+    "is_ood_clip": false
+  },
+  "ood_failures": [],
+  "image": "test-data/flower.jpg",
+  "inspected_at": "2026-03-28T12:17:33.649855"
+}
