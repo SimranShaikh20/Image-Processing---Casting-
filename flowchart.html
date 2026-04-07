@@ -1,0 +1,666 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Casting Defect Detection — Architecture (Image Only)</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: #f0f4f8;
+  font-family: 'Inter', sans-serif;
+  padding: 40px 30px 60px;
+  color: #1a2332;
+}
+
+/* PAGE TITLE */
+.title-bar {
+  text-align: center;
+  margin-bottom: 36px;
+}
+.title-bar h1 {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a2332;
+  letter-spacing: .03em;
+}
+.title-bar p {
+  font-size: .78rem;
+  color: #5a6a7e;
+  margin-top: 4px;
+  font-weight: 500;
+  letter-spacing: .05em;
+}
+.pipe-row {
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 10px;
+  flex-wrap: wrap;
+}
+.pipe-step {
+  font-size: .65rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  letter-spacing: .04em;
+}
+
+/* MAIN LAYOUT */
+.flow {
+  max-width: 900px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+/* LAYER CARD */
+.layer {
+  width: 100%;
+  background: #fff;
+  border-radius: 10px;
+  border: 1.5px solid #d0dcea;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,.06);
+}
+.layer-header {
+  padding: 8px 18px;
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #fff;
+}
+.layer-body {
+  padding: 18px 20px;
+}
+
+/* header colors per layer */
+.lh1 { background: #1565c0; }
+.lh2 { background: #0277bd; }
+.lh3 { background: #00695c; }
+.lh4 { background: #e65100; }
+.lh5 { background: #6a1b9a; }
+.lh6 { background: #283593; }
+.lh7 { background: #c62828; }
+.lh8 { background: #2e7d32; }
+
+/* ARROW */
+.arrow-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin: 2px 0;
+}
+.arrow-wrap .stem {
+  width: 2px;
+  height: 22px;
+  background: #90a4ae;
+}
+.arrow-wrap .head {
+  width: 0; height: 0;
+  border-left: 7px solid transparent;
+  border-right: 7px solid transparent;
+  border-top: 10px solid #90a4ae;
+}
+
+/* BOXES */
+.box {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  font-weight: 600;
+  font-size: .82rem;
+  border-radius: 6px;
+  padding: 10px 14px;
+  line-height: 1.35;
+}
+.box-blue   { background: #e3f2fd; border: 2px solid #1565c0; color: #0d47a1; }
+.box-teal   { background: #e0f2f1; border: 2px solid #00897b; color: #004d40; }
+.box-orange { background: #fff3e0; border: 2px solid #e65100; color: #bf360c; }
+.box-purple { background: #f3e5f5; border: 2px solid #6a1b9a; color: #4a148c; }
+.box-indigo { background: #e8eaf6; border: 2px solid #283593; color: #1a237e; }
+.box-red    { background: #ffebee; border: 2px solid #c62828; color: #b71c1c; }
+.box-green  { background: #e8f5e9; border: 2px solid #2e7d32; color: #1b5e20; }
+.box-yellow { background: #fffde7; border: 2px solid #f9a825; color: #e65100; }
+.box-gray   { background: #f5f5f5; border: 2px solid #9e9e9e; color: #424242; }
+.box-reject { background: #ffebee; border: 2px solid #f44336; color: #c62828; }
+
+/* DIAMOND */
+.diamond-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.diamond {
+  width: 64px; height: 64px;
+  transform: rotate(45deg);
+  border: 2.5px solid;
+  display: flex; align-items: center; justify-content: center;
+  background: #fff;
+}
+.diamond span { transform: rotate(-45deg); font-size: .72rem; font-weight: 700; }
+.dia-green { border-color: #2e7d32; } .dia-green span { color: #2e7d32; }
+.dia-orange { border-color: #e65100; } .dia-orange span { color: #e65100; }
+.dia-red { border-color: #c62828; } .dia-red span { color: #c62828; }
+
+/* YES / NO labels */
+.yn-row { display: flex; gap: 12px; margin-top: 6px; }
+.yn { font-size: .65rem; font-weight: 700; padding: 2px 8px; border-radius: 3px; }
+.yn-y { background: #e8f5e9; color: #2e7d32; border: 1px solid #a5d6a7; }
+.yn-n { background: #ffebee; color: #c62828; border: 1px solid #ef9a9a; }
+
+/* METRIC CARDS */
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+.metric-card {
+  background: #fafbfc;
+  border: 1.5px solid #d0dcea;
+  border-top: 3px solid;
+  border-radius: 6px;
+  padding: 10px 12px;
+}
+.metric-card h4 {
+  font-size: .68rem;
+  font-weight: 700;
+  letter-spacing: .08em;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+.metric-card ul { list-style: none; }
+.metric-card ul li {
+  font-size: .7rem;
+  color: #3a4a5e;
+  padding: 2px 0;
+  border-bottom: 1px solid #eef0f3;
+  font-weight: 500;
+}
+.metric-card ul li:last-child { border-bottom: none; }
+
+/* SEV BAR */
+.sev-bar {
+  display: flex;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid #d0dcea;
+  width: 100%;
+}
+.sev-seg {
+  flex: 1;
+  padding: 10px 6px;
+  text-align: center;
+  border-right: 1px solid rgba(255,255,255,.4);
+  display: flex; flex-direction: column; align-items: center; gap: 3px;
+}
+.sev-seg:last-child { border-right: none; }
+.sev-seg .sev-name { font-size: .7rem; font-weight: 700; }
+.sev-seg .sev-range { font-size: .65rem; font-weight: 600; }
+.sev-seg .sev-tag { font-size: .6rem; font-weight: 600; padding: 1px 6px; border-radius: 10px; }
+.pass-tag { background: #e8f5e9; color: #2e7d32; }
+.fail-tag { background: #ffebee; color: #c62828; }
+
+/* CODE BLOCK */
+.code-block {
+  background: #1e2a38;
+  border-radius: 6px;
+  padding: 12px 16px;
+  font-family: 'Courier New', monospace;
+  font-size: .73rem;
+  line-height: 1.9;
+  color: #b0c8e0;
+}
+.code-block .kw  { color: #82aaff; }
+.code-block .val { color: #f78c6c; }
+.code-block .cmt { color: #546e7a; }
+
+/* OUTPUT ROW */
+.output-row { display: flex; gap: 14px; }
+.out-card {
+  flex: 1;
+  border-radius: 8px;
+  padding: 16px;
+  text-align: center;
+  border: 2px solid;
+}
+.out-pass { background: #e8f5e9; border-color: #2e7d32; }
+.out-fail { background: #ffebee; border-color: #c62828; }
+.out-report { background: #e8eaf6; border-color: #283593; flex: 1.4; }
+.out-card .out-icon { font-size: 1.6rem; }
+.out-card .out-title { font-size: .92rem; font-weight: 700; margin-top: 6px; }
+.out-card .out-sub { font-size: .68rem; color: #5a6a7e; margin-top: 5px; line-height: 1.6; font-weight: 500; }
+
+/* AUG PILLS */
+.pills { display: flex; flex-wrap: wrap; gap: 6px; }
+.pill {
+  background: #f0f4f8;
+  border: 1px solid #c5d5e8;
+  border-radius: 20px;
+  padding: 4px 12px;
+  font-size: .7rem;
+  font-weight: 600;
+  color: #1a2332;
+}
+
+/* DEFECT CHIPS */
+.defect-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.defect-chip {
+  background: #f3e5f5;
+  border: 1px solid #ce93d8;
+  border-radius: 5px;
+  padding: 4px 11px;
+  font-size: .7rem;
+  font-weight: 600;
+  color: #4a148c;
+}
+
+/* BRANCH DIVIDER */
+.branch { display: flex; gap: 16px; align-items: flex-start; }
+.branch-col { flex: 1; }
+.branch-divider { width: 1.5px; background: #d0dcea; align-self: stretch; }
+
+/* SMALL LABEL */
+.small-label { font-size: .65rem; color: #5a6a7e; font-weight: 500; }
+
+/* H-CONNECTOR */
+.h-arrow { display: flex; align-items: center; gap: 0; }
+.h-arrow .hl { height: 2px; width: 20px; background: #90a4ae; }
+.h-arrow .hh { width: 0; height: 0; border-top: 5px solid transparent; border-bottom: 5px solid transparent; border-left: 8px solid #90a4ae; }
+
+/* ROW HELPERS */
+.row { display: flex; align-items: center; gap: 12px; }
+.col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.center { justify-content: center; }
+.stretch { align-items: stretch; }
+</style>
+</head>
+<body>
+
+<!-- TITLE -->
+<div class="title-bar">
+  <h1>Casting Defect Detection &amp; Scoring System</h1>
+  <p>COMPLETE PIPELINE ARCHITECTURE — IMAGE PROCESSING ONLY</p>
+  <div class="pipe-row">
+    <span class="pipe-step" style="background:#e3f2fd;color:#0d47a1;">① Input</span>
+    <span style="color:#90a4ae;font-size:.7rem;">→</span>
+    <span class="pipe-step" style="background:#e0f2f1;color:#004d40;">② Ingestion</span>
+    <span style="color:#90a4ae;font-size:.7rem;">→</span>
+    <span class="pipe-step" style="background:#e8f5e9;color:#1b5e20;">③ Pre-Processing</span>
+    <span style="color:#90a4ae;font-size:.7rem;">→</span>
+    <span class="pipe-step" style="background:#fff3e0;color:#bf360c;">④ Augmentation</span>
+    <span style="color:#90a4ae;font-size:.7rem;">→</span>
+    <span class="pipe-step" style="background:#f3e5f5;color:#4a148c;">⑤ Detection</span>
+    <span style="color:#90a4ae;font-size:.7rem;">→</span>
+    <span class="pipe-step" style="background:#e8eaf6;color:#1a237e;">⑥ Metrics</span>
+    <span style="color:#90a4ae;font-size:.7rem;">→</span>
+    <span class="pipe-step" style="background:#ffebee;color:#b71c1c;">⑦ Scoring</span>
+    <span style="color:#90a4ae;font-size:.7rem;">→</span>
+    <span class="pipe-step" style="background:#e8f5e9;color:#1b5e20;">⑧ Report</span>
+  </div>
+</div>
+
+<div class="flow">
+
+<!-- ═══════════ LAYER 1 ═══════════ -->
+<div class="layer">
+  <div class="layer-header lh1">① DATA INPUT LAYER</div>
+  <div class="layer-body">
+    <div class="row center">
+      <div class="box box-teal" style="width:260px;">🖼 Image Upload<br><span class="small-label">.jpg / .png / .bmp / .tiff</span></div>
+    </div>
+    <div style="text-align:center;margin-top:10px;font-size:.7rem;color:#5a6a7e;font-weight:500;">Variable input volume — single image or batch</div>
+  </div>
+</div>
+
+<div class="arrow-wrap"><div class="stem"></div><div class="head"></div></div>
+
+<!-- ═══════════ LAYER 2 ═══════════ -->
+<div class="layer">
+  <div class="layer-header lh2">② INGESTION &amp; NORMALISATION LAYER</div>
+  <div class="layer-body">
+    <div style="font-size:.68rem;font-weight:700;color:#0277bd;letter-spacing:.08em;margin-bottom:12px;">🖼 IMAGE PROCESSING</div>
+    <div class="pills">
+      <span class="pill">Resize → 512×512</span>
+      <span class="pill">Normalise [0–1]</span>
+      <span class="pill">Format → RGB</span>
+      <span class="pill">Batch Handler</span>
+      <span class="pill">Colour Space Conv.</span>
+      <span class="pill">Format Conversion</span>
+    </div>
+  </div>
+</div>
+
+<div class="arrow-wrap"><div class="stem"></div><div class="head"></div></div>
+
+<!-- ═══════════ LAYER 3 ═══════════ -->
+<div class="layer">
+  <div class="layer-header lh3">③ PRE-PROCESSING &amp; FILTER LAYER</div>
+  <div class="layer-body">
+    <div class="branch">
+
+      <!-- RELEVANCE -->
+      <div class="branch-col col" style="align-items:center;gap:10px;">
+        <div style="font-size:.68rem;font-weight:700;color:#00695c;text-align:center;letter-spacing:.06em;">RELEVANCE CHECK</div>
+        <div class="box box-teal" style="width:100%;font-size:.76rem;">Product Visible ≥ 90% of frame</div>
+        <div class="diamond-wrap">
+          <div class="diamond dia-green"><span>Y / N</span></div>
+        </div>
+        <div class="yn-row">
+          <span class="yn yn-y">Y → PASS</span>
+          <span class="yn yn-n">N → REJECT</span>
+        </div>
+        <div class="box box-reject" style="width:100%;font-size:.72rem;">✕ Product &lt; 90% visible</div>
+      </div>
+
+      <div class="branch-divider"></div>
+
+      <!-- QUALITY -->
+      <div class="branch-col col" style="align-items:center;gap:10px;">
+        <div style="font-size:.68rem;font-weight:700;color:#00695c;text-align:center;letter-spacing:.06em;">IMAGE QUALITY CHECK</div>
+        <div style="width:100%;background:#f9fafb;border:1.5px solid #c8d8cc;border-radius:6px;padding:10px 14px;">
+          <div style="font-size:.72rem;font-weight:500;color:#1a2332;line-height:2.1;">
+            ☐ Shadow Detection<br>
+            ☐ Blur / Out-of-Focus<br>
+            ☐ Low Contrast / Bad Lighting<br>
+            ☐ Laplacian Var &lt; <b style="color:#e65100;">60.0</b><br>
+            ☐ Overexposure / Noise
+          </div>
+        </div>
+        <div class="diamond-wrap">
+          <div class="diamond dia-orange"><span>Y / N</span></div>
+        </div>
+        <div class="yn-row">
+          <span class="yn yn-y">Y → AUG</span>
+          <span class="yn yn-n">N → RECAPTURE</span>
+        </div>
+      </div>
+
+      <div class="branch-divider"></div>
+
+      <!-- VOLUME -->
+      <div class="branch-col col" style="align-items:center;gap:10px;">
+        <div style="font-size:.68rem;font-weight:700;color:#00695c;text-align:center;letter-spacing:.06em;">IMAGE VOLUME CHECK</div>
+        <div style="width:100%;background:#f9fafb;border:1.5px solid #c8d8cc;border-radius:6px;padding:10px 14px;">
+          <div style="font-size:.72rem;font-weight:500;color:#1a2332;line-height:2.1;">
+            ☐ Class Balance Check<br>
+            ☐ Defect Type Coverage<br>
+            ☐ Min Samples / Class<br>
+            ☐ Dup Hash Dist ≤ <b style="color:#e65100;">8</b><br>
+            ☐ Dataset Distribution
+          </div>
+        </div>
+        <div class="diamond-wrap">
+          <div class="diamond dia-orange"><span>Y / N</span></div>
+        </div>
+        <div class="yn-row">
+          <span class="yn yn-y">Y → AUG</span>
+          <span class="yn yn-n">N → REBOOT</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="arrow-wrap"><div class="stem"></div><div class="head"></div></div>
+
+<!-- ═══════════ LAYER 4 ═══════════ -->
+<div class="layer">
+  <div class="layer-header lh4">④ DATA AUGMENTATION LAYER</div>
+  <div class="layer-body">
+    <div class="row" style="gap:20px;align-items:flex-start;flex-wrap:wrap;">
+
+      <div class="col" style="gap:8px;min-width:150px;">
+        <div style="font-size:.68rem;font-weight:700;color:#e65100;letter-spacing:.06em;">DATA AUG CHECK</div>
+        <div style="width:64px;height:64px;transform:rotate(45deg);border:2.5px solid #e65100;background:#fff8f5;display:flex;align-items:center;justify-content:center;">
+          <span style="transform:rotate(-45deg);font-size:.7rem;font-weight:700;color:#e65100;text-align:center;line-height:1.2;">AUG<br>Y/N</span>
+        </div>
+        <div class="yn-row">
+          <span class="yn yn-y">Y → Apply</span>
+          <span class="yn yn-n">N → Skip</span>
+        </div>
+      </div>
+
+      <div style="flex:1;">
+        <div style="font-size:.68rem;font-weight:700;color:#e65100;letter-spacing:.06em;margin-bottom:10px;">AUGMENTATION TECHNIQUES</div>
+        <div class="pills">
+          <span class="pill">↻ Rotation 0–360°</span>
+          <span class="pill">⟺ Horizontal Flip</span>
+          <span class="pill">↕ Vertical Flip</span>
+          <span class="pill">✂ Random Crop</span>
+          <span class="pill">☀ Brightness Shift</span>
+          <span class="pill">🌫 Gaussian Noise</span>
+          <span class="pill">🔲 Zoom In / Out</span>
+          <span class="pill">↕ Shear / Skew</span>
+          <span class="pill">🎨 Colour Jitter</span>
+          <span class="pill">🏭 Casting Method Variants</span>
+          <span class="pill">🔳 Elastic Distortion</span>
+          <span class="pill">📐 Affine Transform</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="arrow-wrap"><div class="stem"></div><div class="head"></div></div>
+
+<!-- ═══════════ LAYER 5 ═══════════ -->
+<div class="layer">
+  <div class="layer-header lh5">⑤ DEFECT DETECTION LAYER</div>
+  <div class="layer-body">
+    <div class="row" style="gap:20px;align-items:flex-start;flex-wrap:wrap;">
+
+      <div class="col" style="gap:8px;min-width:180px;">
+        <div style="font-size:.68rem;font-weight:700;color:#6a1b9a;letter-spacing:.06em;">MODEL</div>
+        <div class="box box-purple" style="width:180px;flex-direction:column;gap:4px;height:auto;padding:14px;">
+          <span style="font-size:.88rem;">CNN / DETECTION MODEL</span>
+          <span class="small-label">ResNet · YOLO · EfficientDet</span>
+        </div>
+        <div style="font-size:.65rem;color:#5a6a7e;text-align:center;font-weight:500;">quality flags + defect masks</div>
+      </div>
+
+      <div style="flex:1;">
+        <div style="font-size:.68rem;font-weight:700;color:#6a1b9a;letter-spacing:.06em;margin-bottom:10px;">DETECTABLE DEFECT TYPES</div>
+        <div class="defect-chips">
+          <span class="defect-chip">🕳 Holes / Voids</span>
+          <span class="defect-chip">🔴 Rust / Corrosion</span>
+          <span class="defect-chip">🟤 Grease / Contamination</span>
+          <span class="defect-chip">⚡ Cracks / Fractures</span>
+          <span class="defect-chip">🌫 Dust Particles</span>
+          <span class="defect-chip">🔧 Scratches / Gouges</span>
+          <span class="defect-chip">📐 Deformity / Shape Error</span>
+          <span class="defect-chip">🔺 Porosity</span>
+          <span class="defect-chip">🟡 Shrinkage Cavity</span>
+          <span class="defect-chip">⬛ Cold Shut</span>
+        </div>
+      </div>
+
+      <div style="min-width:160px;background:#faf5ff;border:1.5px solid #ce93d8;border-radius:6px;padding:12px 14px;">
+        <div style="font-size:.68rem;font-weight:700;color:#6a1b9a;letter-spacing:.06em;margin-bottom:8px;">IMP — FEATURES</div>
+        <div style="font-size:.72rem;font-weight:500;color:#1a2332;line-height:2.1;">
+          ▸ Material Type<br>
+          ▸ Shape &amp; Zone<br>
+          ▸ Defect Type Class<br>
+          ▸ Surface Condition<br>
+          ▸ Textural Tear
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="arrow-wrap"><div class="stem"></div><div class="head"></div></div>
+
+<!-- ═══════════ LAYER 6 ═══════════ -->
+<div class="layer">
+  <div class="layer-header lh6">⑥ METRICS EXTRACTION LAYER</div>
+  <div class="layer-body">
+    <div class="metrics-grid">
+
+      <div class="metric-card" style="border-top-color:#c62828;">
+        <h4 style="color:#c62828;">Defect Area</h4>
+        <ul>
+          <li>defect_area_%</li>
+          <li>defect_pixel_count</li>
+          <li>threshold_used</li>
+          <li>bounding_box_coords</li>
+          <li>contour_count</li>
+        </ul>
+      </div>
+
+      <div class="metric-card" style="border-top-color:#f9a825;">
+        <h4 style="color:#e65100;">Intensity / Brightness</h4>
+        <ul>
+          <li>mean_intensity</li>
+          <li>std_intensity</li>
+          <li>min / max intensity</li>
+          <li>rms_contrast</li>
+          <li>michelson_contrast</li>
+        </ul>
+      </div>
+
+      <div class="metric-card" style="border-top-color:#0277bd;">
+        <h4 style="color:#0277bd;">Edge Metrics</h4>
+        <ul>
+          <li>edge_density_%</li>
+          <li>mean_edge_strength</li>
+          <li>edge_pixel_count</li>
+          <li>canny_threshold</li>
+          <li>sobel_magnitude</li>
+        </ul>
+      </div>
+
+      <div class="metric-card" style="border-top-color:#2e7d32;">
+        <h4 style="color:#2e7d32;">Texture — GLCM</h4>
+        <ul>
+          <li>contrast</li>
+          <li>dissimilarity</li>
+          <li>homogeneity</li>
+          <li>energy / asm</li>
+          <li>correlation · entropy</li>
+        </ul>
+      </div>
+
+      <div class="metric-card" style="border-top-color:#6a1b9a;">
+        <h4 style="color:#6a1b9a;">SSIM Similarity</h4>
+        <ul>
+          <li>ssim_mean</li>
+          <li>ssim_std</li>
+          <li>ssim_min / ssim_max</li>
+          <li>vs clean reference imgs</li>
+        </ul>
+      </div>
+
+      <div class="metric-card" style="border-top-color:#00695c;">
+        <h4 style="color:#00695c;">Frequency + Blob</h4>
+        <ul>
+          <li>high_frequency_ratio</li>
+          <li>total_frequency_energy</li>
+          <li>blob_count</li>
+          <li>mean_blob_area</li>
+          <li>max_blob_size</li>
+        </ul>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<div class="arrow-wrap"><div class="stem"></div><div class="head"></div></div>
+
+<!-- ═══════════ LAYER 7 ═══════════ -->
+<div class="layer">
+  <div class="layer-header lh7">⑦ SEVERITY SCORING ENGINE</div>
+  <div class="layer-body">
+    <div style="text-align:center;font-size:.78rem;font-weight:600;color:#3a4a5e;margin-bottom:14px;">
+      Weighted sum of all metric scores → <strong style="color:#c62828;">Single severity integer per image (0 – 100)</strong>
+    </div>
+
+    <div class="sev-bar">
+      <div class="sev-seg" style="background:#e8f5e9;">
+        <span class="sev-name" style="color:#2e7d32;">MINIMAL</span>
+        <span class="sev-range" style="color:#2e7d32;">0 – 19</span>
+        <span class="sev-tag pass-tag">PASS</span>
+      </div>
+      <div class="sev-seg" style="background:#f1f8e9;">
+        <span class="sev-name" style="color:#558b2f;">MINOR</span>
+        <span class="sev-range" style="color:#558b2f;">20 – 39</span>
+        <span class="sev-tag pass-tag">PASS</span>
+      </div>
+      <div class="sev-seg" style="background:#fffde7;">
+        <span class="sev-name" style="color:#f9a825;">MODERATE</span>
+        <span class="sev-range" style="color:#f9a825;">40 – 59</span>
+        <span class="sev-tag fail-tag">FAIL</span>
+      </div>
+      <div class="sev-seg" style="background:#fff3e0;">
+        <span class="sev-name" style="color:#e65100;">SEVERE</span>
+        <span class="sev-range" style="color:#e65100;">60 – 79</span>
+        <span class="sev-tag fail-tag">FAIL</span>
+      </div>
+      <div class="sev-seg" style="background:#ffebee;">
+        <span class="sev-name" style="color:#c62828;">CRITICAL</span>
+        <span class="sev-range" style="color:#c62828;">80 – 100</span>
+        <span class="sev-tag fail-tag">FAIL</span>
+      </div>
+    </div>
+
+    <div style="text-align:center;margin-top:12px;font-size:.72rem;font-weight:600;color:#5a6a7e;">
+      Threshold: &nbsp;<span style="color:#2e7d32;">Score &lt; 40 → ✔ GOOD / PASS</span> &nbsp;|&nbsp; <span style="color:#c62828;">Score ≥ 40 → ✕ BAD / FAIL</span>
+    </div>
+  </div>
+</div>
+
+<div class="arrow-wrap"><div class="stem"></div><div class="head"></div></div>
+
+<!-- ═══════════ LAYER 8 ═══════════ -->
+<div class="layer">
+  <div class="layer-header lh8">⑧ OUTPUT &amp; REPORT LAYER</div>
+  <div class="layer-body">
+    <div class="output-row">
+
+      <div class="out-card out-pass">
+        <div class="out-icon">✅</div>
+        <div class="out-title" style="color:#2e7d32;">GOOD / PASS</div>
+        <div class="out-sub">Score &lt; 40<br>Minimal or Minor</div>
+      </div>
+
+      <div class="out-card out-fail">
+        <div class="out-icon">❌</div>
+        <div class="out-title" style="color:#c62828;">BAD / FAIL</div>
+        <div class="out-sub">Score ≥ 40<br>Moderate – Critical</div>
+      </div>
+
+      <div class="out-card out-report">
+        <div style="font-size:1.3rem;">📊</div>
+        <div class="out-title" style="color:#283593;">CASTING DEFECT REPORT</div>
+        <div class="out-sub" style="text-align:left;margin-top:8px;">
+          <strong>Output:</strong> CSV + Dashboard<br>
+          month · filename · defect_type<br>
+          overall_score · severity_label<br>
+          material · zone · surface
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+</div><!-- end .flow -->
+
+<!-- LEGEND -->
+<div style="max-width:900px;margin:28px auto 0;padding:14px 20px;background:#fff;border-radius:8px;border:1.5px solid #d0dcea;display:flex;flex-wrap:wrap;gap:16px;align-items:center;">
+  <span style="font-size:.65rem;font-weight:700;color:#5a6a7e;letter-spacing:.1em;">LEGEND:</span>
+  <span style="font-size:.68rem;font-weight:500;color:#1a2332;">🔷 Rounded rect = Process &nbsp;|&nbsp; ◇ Diamond = Decision &nbsp;|&nbsp; 🟩 Green = Pass / Yes &nbsp;|&nbsp; 🟥 Red = Reject / Fail &nbsp;|&nbsp; → Arrow = Flow direction</span>
+</div>
+
+</body>
+</html>
